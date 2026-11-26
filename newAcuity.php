@@ -309,7 +309,8 @@ if ($esCancelacion || $previa) {
 $topeSemana = (int)get_config('tuspeaking_semana', 'c' . (int)$courseID);
 if ($topeSemana > 0 && !empty($appointment['datetime'])) {
 	$semanaCita = (int)date('oW', strtotime($appointment['datetime']));   // = YEARWEEK(fecha, 3) de MySQL
-	$yaEnSemana = (int)$DB->count_records_sql("SELECT COUNT(*) FROM {i3code_acuityZoom}
+	// T-467 (26-nov-2026): {i3code_acuityZoom} con mayúscula NO lo traduce Moodle (solo [a-z0-9_]) → error SQL en toda alta de SEM desde T-448.
+	$yaEnSemana = (int)$DB->count_records_sql("SELECT COUNT(*) FROM {$CFG->prefix}i3code_acuityZoom
 		WHERE studentid = ? AND courseid = ? AND acuity_canceled = 0 AND acuityid <> ?
 		  AND YEARWEEK(LEFT(acuity_datetime, 10), 3) = ?", array((int)$studentID, (int)$courseID, (int)$acuityID, $semanaCita));
 	if ($yaEnSemana >= $topeSemana) {
